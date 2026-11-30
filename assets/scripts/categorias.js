@@ -1,4 +1,3 @@
-
 const dados = [
     ["Samsung Galaxy S26", 4299, "Premium",
         "Smartphone de categoria superior com conectividade 5G."],
@@ -73,37 +72,37 @@ const dados = [
         "128 GB, Helio G99 Ultra, câmera de 108 MP e bateria de 5500 mAh."],
 
     ["Xiaomi 15 Ultra", 6999, "Premium",
-        "Smartphone de alto desempenho com sistema de câmeras Leica."],
+        "Smartphone de alto desempenho com sistema de câmeras Leica."]
+];
 
-    ["POCO X7 Pro", 2199, "Médio",
-        "256 GB, Dimensity 8400 Ultra, tela AMOLED e bateria de 6000 mAh."],
+/* Imagens dos celulares */
 
-    ["POCO F7", 2799, "Premium",
-        "256 GB, Snapdragon 8s Gen 4, tela AMOLED e bateria de 6500 mAh."],
-
-    ["Realme C75", 899, "Básico",
-        "Smartphone voltado ao uso diário e à resistência."],
-
-    ["Realme 14 Pro 5G", 2199, "Médio",
-        "Smartphone intermediário com conectividade 5G."],
-
-    ["OPPO Reno14 F 5G", 2999, "Premium",
-        "Smartphone da linha Reno com recursos de fotografia."],
-
-    ["Google Pixel 10", 4999, "Premium",
-        "Smartphone Google com Android e recursos de inteligência artificial."],
-
-    ["Google Pixel 10 Pro", 6999, "Premium",
-        "Smartphone Google de categoria superior com recursos avançados."],
-
-    ["Samsung Galaxy Z Fold7", 11999, "Premium",
-        "Smartphone dobrável voltado à produtividade e multitarefa."],
-
-    ["Samsung Galaxy Z Flip7", 6999, "Premium",
-        "Smartphone dobrável compacto com tela externa."],
-
-    ["Motorola Moto G15", 699, "Básico",
-        "128 GB, Helio G81 Extreme, câmera de 50 MP e bateria de 5200 mAh."]
+const imagens = [
+    "S26.png",
+    "iphone 17 pro max.png",
+    "g35 5g.png",
+    "redimi 14 pro 5g.png",
+    "A35 5G.png",
+    "iphone 17 e.png",
+    "motorola edg fusion 70.png",
+    "a57 5g.png",
+    "positivo flip.png",
+    "oppo a6t.png",
+    "iphone 17 normal.png",
+    "iphone 17 pro.png",
+    "iphone 16.png",
+    "iphone 16e.png",
+    "s25 ultra.png",
+    "s25 fe.png",
+    "a56 5g.png",
+    "A36 5G.png",
+    "a16 5g.png",
+    "g56 5g.png",
+    "g86.png",
+    "edge 60 pro.png",
+    "motorola razr 60 ultra.png",
+    "redimi Note14.png",
+    "xiome 15 Ultra.png"
 ];
 
 /* Elementos da página */
@@ -134,12 +133,14 @@ function normal(texto) {
 /* Caminho das imagens */
 
 function foto(indice) {
-    return `./assets/images/celulares/${indice}.jpg`;
+    return "./assest/img/CELL%20PNG/" +
+        encodeURIComponent(imagens[indice]);
 }
 
 /* Exibição dos produtos */
 
 function render() {
+
     const termo = normal($("#busca").value);
 
     const lista = dados
@@ -168,6 +169,7 @@ function render() {
                         src="${foto(indice)}"
                         alt="${produto[0]}"
                         loading="lazy"
+                        onerror="console.error('Erro ao carregar imagem:', this.src)"
                     >
                 </div>
 
@@ -207,8 +209,11 @@ function render() {
 /* Janela de informações */
 
 function modal(titulo, conteudo) {
+
     $("#modalTitulo").textContent = titulo;
+
     $("#conteudo").innerHTML = conteudo;
+
     $("#modal").showModal();
 }
 
@@ -218,6 +223,7 @@ document.querySelectorAll("[data-cat]")
     .forEach(botao => {
 
         botao.onclick = () => {
+
             categoria = botao.dataset.cat;
 
             document.querySelector("details").open = false;
@@ -233,8 +239,11 @@ $("#busca").oninput = render;
 /* Botão loja */
 
 $("#loja").onclick = () => {
+
     categoria = "Todos";
+
     $("#busca").value = "";
+
     render();
 };
 
@@ -245,6 +254,7 @@ $("#produtos").onclick = evento => {
     if (evento.target.matches("[data-info]")) {
 
         const indice = Number(evento.target.dataset.info);
+
         const produto = dados[indice];
 
         modal(produto[0], `
@@ -252,6 +262,7 @@ $("#produtos").onclick = evento => {
                 src="${foto(indice)}"
                 alt="${produto[0]}"
                 style="width:100%;height:230px;object-fit:contain"
+                onerror="console.error('Erro ao carregar imagem:', this.src)"
             >
 
             <p>${produto[3]}</p>
@@ -290,7 +301,9 @@ $("#produtos").onclick = evento => {
         evento.target.textContent = "Adicionado!";
 
         setTimeout(() => {
+
             evento.target.textContent = "Adicionar ao carrinho";
+
         }, 1200);
     }
 };
@@ -300,7 +313,9 @@ $("#produtos").onclick = evento => {
 function mostrarCarrinho() {
 
     if (carrinho.length === 0) {
+
         modal("Carrinho", "Seu carrinho está vazio.");
+
         return;
     }
 
@@ -350,18 +365,21 @@ $("#conteudo").onclick = evento => {
 /* Cupons */
 
 $("#cupons").onclick = () => {
+
     modal("Cupons", "Nenhum cupom disponível no momento.");
 };
 
 /* Notificações */
 
 $("#avisos").onclick = () => {
+
     modal("Notificações", "Nenhuma notificação nova.");
 };
 
 /* Fechar janela */
 
 $("#fechar").onclick = () => {
+
     $("#modal").close();
 };
 
