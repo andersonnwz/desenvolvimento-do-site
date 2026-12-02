@@ -143,7 +143,7 @@ function criarSlugId(nome) {
 /* Caminho das imagens */
 
 function foto(indice) {
-    return "/assets/images/CELL PNG/" + encodeURIComponent(imagens[indice]);
+    return "../images/CELL PNG/" + encodeURIComponent(imagens[indice]);
 }
 
 /* Exibição dos produtos */
@@ -171,7 +171,7 @@ function render() {
     $("#produtos").innerHTML = lista
         .map(({ produto, indice }) => {
             const slug = criarSlugId(produto[0]);
-            const linkCatalogo = `/assets/pages/catalogo.html?id=${encodeURIComponent(slug)}`;
+            const linkCatalogo = `../pages/catalogo.html?id=${encodeURIComponent(slug)}`;
 
             return `
             <article class="produto">

@@ -27,7 +27,7 @@ const IMAGENS_CATALOGO = [
 ];
 
 function caminhoImagemCatalogo(indice) {
-    return "/assets/images/CELL PNG/" + encodeURIComponent(IMAGENS_CATALOGO[indice]);
+    return "../images/CELL PNG/" + encodeURIComponent(IMAGENS_CATALOGO[indice]);
 }
 
 function slugificarNome(nome) {

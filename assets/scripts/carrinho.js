@@ -23,7 +23,7 @@ function renderizarCarrinho() {
             <div class="topo-selecao">
                 <span>Seu carrinho está vazio.</span>
             </div>
-            <a href="/assets/pages/categorias.html" class="btn-ver-celulares">
+            <a href="categorias.html" class="btn-ver-celulares">
                 VER CELULARES
             </a>
         `;
@@ -151,7 +151,7 @@ function configurarEventos() {
         }
 
         localStorage.setItem("smartcell_checkout", JSON.stringify(selecionados));
-        window.location.href = "/assets/pages/pagamento.html";
+        window.location.href = "../pages/pagamento.html";
     });
 }
 
