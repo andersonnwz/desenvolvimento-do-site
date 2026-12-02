@@ -10,14 +10,14 @@
 
     <header class="barra-topo">
         <div class="topo-interno">
-            <a href="../index.html" class="logo">
+            <a href="/assets/pages/categorias.html" class="logo">
                 <img src="/assets/images/logo.png" alt="Smart Cell">
             </a>
 
             <nav class="menu-botoes">
-                <a href="categorias.html" class="btn-nav">CATEGORIAS</a>
-                <a href="../index.html" class="btn-nav">LOJA</a>
-                <a href="cupom.html" class="btn-nav">CUPONS</a>
+                <a href="/assets/pages/categorias.html" class="btn-nav">CATEGORIAS</a>
+                <a href="/assets/pages/categorias.html" class="btn-nav">LOJA</a>
+                <a href="/assets/pages/cupom.html" class="btn-nav">CUPONS</a>
             </nav>
 
             <div class="barra-pesquisa">
@@ -44,7 +44,7 @@
                     </svg>
                 </a>
 
-                <a href="login.html" class="btn-acao btn-login" aria-label="Login">
+                <a href="cadastro.html" class="btn-acao btn-login" aria-label="Login">
                     <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8">
                         <circle cx="12" cy="12" r="10"></circle>
                         <circle cx="12" cy="9" r="3" fill="currentColor" stroke="none"></circle>
@@ -58,12 +58,24 @@
 
     <main class="conteudo-pagina">
 
+        <section class="carrinho-container">
+             <label class="topo-selecao">
+                <input type="checkbox" id="selecionar-todos" checked>
+                <span>TODOS OS PRODUTOS</span>
+            </label>
 
+        <div id="lista-itens-carrinho" class="lista-itens"></div>
+        <div class="rodape-carrinho">
+            <button type="button" id="btn-comprar" class="btn-comprar">COMPRAR</button>
+            <div class="caixa-total">
+                <span>TOTAL:</span>
+                <strong id="valor-total">R$ 0</strong>
+            </div>
+         </div>
+</section>
 
+<script src="../assets/js/carrinho.js"></script>
 
-
-   
-    </main>
-
+</main>
 </body>
 </html>
