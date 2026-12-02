@@ -1,49 +1,16 @@
 document.addEventListener("DOMContentLoaded", () => {
-  // Produtos padrão caso a página seja aberta diretamente sem passar pelo carrinho
-  const produtosDemonstracao = [
-    {
-      id: "pos-p51",
-      nome: "Celular Simples Abre E Fecha De Teclado Positivo P51 4g",
-      specs: "128GB • 8GB • Frete grátis",
-      preco: 299.00,
-      quantidade: 1,
-      imagem: "../images/celular-positivo.png"
-    },
-    {
-      id: "moto-g35",
-      nome: "Smartphone Motorola Moto G35 5G",
-      specs: "256GB • 8GB • Frete grátis",
-      preco: 1630.00,
-      quantidade: 1,
-      imagem: "../images/moto-g35.png"
-    }
-  ];
-
-  // Carrega os produtos escolhidos pelo usuário no localStorage (ou usa os de demonstração)
-  let produtosSelecionados = JSON.parse(localStorage.getItem("carrinhoSmartCell")) || produtosDemonstracao;
+  // Carrega os produtos escolhidos pelo usuário no localStorage
+  let produtosSelecionados = JSON.parse(localStorage.getItem("carrinhoSmartCell")) || [];
 
   const listaContainer = document.getElementById("lista-produtos-checkout");
   const contadorItens = document.getElementById("contador-itens");
   const subtotalEl = document.getElementById("subtotal-valor");
   const totalEl = document.getElementById("total-valor");
   const valorQrEl = document.getElementById("valor-qr");
-  const selectParcelas = document.getElementById("parcelas-cartao");
   const mensagemErro = document.getElementById("mensagem-erro");
 
   function formatarMoeda(valor) {
     return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-  }
-
-  function atualizarParcelas(total) {
-    selectParcelas.innerHTML = "";
-    const maxParcelas = 6;
-    for (let i = 1; i <= maxParcelas; i++) {
-      const valorParcela = formatarMoeda(total / i);
-      const option = document.createElement("option");
-      option.value = i;
-      option.textContent = `${i}x de ${valorParcela} sem juros`;
-      selectParcelas.appendChild(option);
-    }
   }
 
   function renderizarProdutos() {
@@ -60,8 +27,7 @@ document.addEventListener("DOMContentLoaded", () => {
       contadorItens.textContent = "0 itens no pedido";
       subtotalEl.textContent = formatarMoeda(0);
       totalEl.textContent = formatarMoeda(0);
-      valorQrEl.textContent = formatarMoeda(0);
-      atualizarParcelas(0);
+      if (valorQrEl) valorQrEl.textContent = formatarMoeda(0);
       return;
     }
 
@@ -72,7 +38,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const card = document.createElement("div");
       card.className = "produto-box";
       card.innerHTML = `
-        <img src="${item.imagem}" alt="${item.nome}" onerror="this.src='../images/celular-positivo.png'">
+        <img src="${item.imagem}" alt="${item.nome}">
         <div class="produto-detalhes">
           <p class="produto-nome">${item.nome}</p>
           <p class="produto-specs">${item.specs || "Frete grátis"}</p>
@@ -92,11 +58,7 @@ document.addEventListener("DOMContentLoaded", () => {
     contadorItens.textContent = `${totalUnidades} ${totalUnidades === 1 ? "item selecionado" : "itens selecionados"}`;
     subtotalEl.textContent = formatarMoeda(total);
     totalEl.textContent = formatarMoeda(total);
-    valorQrEl.textContent = formatarMoeda(total);
-    atualizarParcelas(total);
-
-    // Salva qualquer alteração de quantidade feita no checkout
-    localStorage.setItem("carrinhoSmartCell", JSON.stringify(produtosSelecionados));
+    if (valorQrEl) valorQrEl.textContent = formatarMoeda(total);
   }
 
   // Botões de + e - para ajustar quantidade do produto escolhido
@@ -116,15 +78,17 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
+    // Salva qualquer alteração de quantidade feita no checkout
+    localStorage.setItem("carrinhoSmartCell", JSON.stringify(produtosSelecionados));
     renderizarProdutos();
   });
 
   // Renderiza a lista assim que a página abre
   renderizarProdutos();
 
-  // =========================================
+  // ==========================================
   // LÓGICA DAS FORMAS DE PAGAMENTO
-  // =========================================
+  // ==========================================
   const checkboxes = document.querySelectorAll('input[name="formaPagamento"]');
   const cardsOpcao = document.querySelectorAll(".opcao-card");
 
@@ -144,7 +108,9 @@ document.addEventListener("DOMContentLoaded", () => {
     checkbox.addEventListener("change", () => {
       mensagemErro.textContent = "";
       cardsOpcao.forEach((card) => card.classList.remove("selecionada"));
-      Object.values(paineisExtras).forEach((painel) => painel.classList.add("oculto"));
+      Object.values(paineisExtras).forEach((painel) => {
+        if (painel) painel.classList.add("oculto");
+      });
 
       if (checkbox.checked) {
         checkboxes.forEach((outro) => {
@@ -171,47 +137,26 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    if (selecionado.value === "cartao") {
-      const numero = document.getElementById("numero-cartao").value.replace(/\s/g, "");
-      const nome = document.getElementById("nome-cartao").value.trim();
-      const validade = document.getElementById("validade-cartao").value.trim();
-      const cvv = document.getElementById("cvv-cartao").value.trim();
-
-      if (numero.length < 16 || nome === "" || validade.length < 5 || cvv.length < 3) {
-        mensagemErro.textContent = "Preencha corretamente todos os dados do cartão.";
-        return;
-      }
-
-      alert(`Pagamento aprovado no cartão em ${selectParcelas.value}x!`);
-      localStorage.removeItem("carrinhoSmartCell");
-      return;
-    }
-
-    if (selecionado.value === "outra") {
-      const vale = document.getElementById("codigo-vale").value.trim();
-      if (vale === "") {
-        mensagemErro.textContent = "Informe o código do cupom ou vale-presente.";
-        return;
-      }
-    }
-
     telaPagamento.classList.add("oculto");
     telaQrcode.classList.remove("oculto");
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
-  btnCopiarPix.addEventListener("click", () => {
-    const inputPix = document.getElementById("codigo-pix");
-    inputPix.select();
-    navigator.clipboard.writeText(inputPix.value);
-    btnCopiarPix.textContent = "Copiado!";
-    setTimeout(() => {
-      btnCopiarPix.textContent = "Copiar";
-    }, 2000);
-  });
+  if (btnCopiarPix) {
+    btnCopiarPix.addEventListener("click", () => {
+      const inputPix = document.getElementById("codigo-pix");
+      navigator.clipboard.writeText(inputPix.value);
+      btnCopiarPix.textContent = "Copiado!";
+      setTimeout(() => {
+        btnCopiarPix.textContent = "Copiar";
+      }, 2000);
+    });
+  }
 
-  btnVoltar.addEventListener("click", () => {
-    telaQrcode.classList.add("oculto");
-    telaPagamento.classList.remove("oculto");
-  });
+  if (btnVoltar) {
+    btnVoltar.addEventListener("click", () => {
+      telaQrcode.classList.add("oculto");
+      telaPagamento.classList.remove("oculto");
+    });
+  }
 });
