@@ -7,6 +7,15 @@
   box-sizing: border-box;
   font-family: Arial, Helvetica, sans-serif;
 }
+.produto-box img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background-color: #f3f4f6;
+}
 
 body {
   background-color: #f3f5f9;
