@@ -98,18 +98,10 @@ body {
 
 
 .botao {
-  width: 75%;
-  height: 46px;
-  border-radius: 8px;
-  font-size: 1.05rem;
-  font-weight: 500;
-  color: #111111;
+  width: 100%;
   display: flex;
   justify-content: center;
-  align-items: center;
-  text-decoration: none;
-  cursor: pointer;
-  transition: filter 0.2s;
+  margin-top: 24px;
 }
 
 .botao:hover {
@@ -127,15 +119,17 @@ body {
 }
 
 .botao-confirmar {
-   background-color: #2b90f5;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #2b90f5;
   border: 1px solid #1e78d6;
   transition: filter 0.2s;
-  width: 75%;
+  width: 75%; 
   height: 46px;
   border-radius: 10px;
   font-size: 1.13rem;
-  font-weight: 50000;
-  margin-top: 15%;
-  margin-left: auto;
-  
+  font-weight: 500;
+  color: #ffffff;
+  cursor: pointer;
 }
