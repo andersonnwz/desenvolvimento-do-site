@@ -246,7 +246,9 @@ function iniciarTelaProduto() {
     renderizarChips();
 
     elBtnFicha?.addEventListener("click", () => {
-        if (elPainelFicha) elPainelFicha.hidden = !elPainelFicha.hidden;
+        const termoBusca = `${produtoAtual.nome} ficha técnica`;
+        const urlGoogle = `https://www.google.com/search?q=${encodeURIComponent(termoBusca)}`;
+        window.open(urlGoogle, "_blank", "noopener,noreferrer");
     });
 
     elBtnAdd?.addEventListener("click", irParaCarrinho);

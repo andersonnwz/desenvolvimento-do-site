@@ -2,6 +2,23 @@ const containerCarrinho = document.getElementById("lista-carrinho");
 
 let itensCarrinho = JSON.parse(localStorage.getItem("smartcell_carrinho")) || [];
 
+function mostrarAviso(mensagem) {
+    const modal = document.getElementById("modal-aviso");
+    const texto = document.getElementById("modal-mensagem");
+    const btnFechar = document.getElementById("btn-fechar-modal");
+
+    if (!modal || !texto) return;
+
+    texto.textContent = mensagem;
+    modal.showModal();
+
+    btnFechar.onclick = () => modal.close();
+    modal.onclick = (e) => {
+        if (e.target === modal) modal.close();
+    };
+}
+
+
 function formatarPrecoBR(valor) {
     return Number(valor || 0).toLocaleString("pt-BR", {
         style: "currency",
@@ -146,7 +163,7 @@ function configurarEventos() {
         const selecionados = itensCarrinho.filter((item) => item.selecionado !== false);
 
         if (selecionados.length === 0) {
-            alert("Selecione pelo menos um produto para continuar.");
+            mostrarAviso("Selecione pelo menos um produto para continuar.");
             return;
         }
 

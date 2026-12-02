@@ -429,3 +429,84 @@ body {
         width: 100%;
     }
 }
+dialog.modal-smartcell {
+    margin: auto;
+    border: auto;
+    border-radius: 14px;
+    padding: 0;
+    max-width: 380px;
+    width: 90%;
+    background: #ffffff;
+    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+    animation: aparecerModal 0.2s ease-out;
+}
+
+dialog.modal-smartcell:not([open]) {
+    display: none;
+}
+
+dialog.modal-smartcell::backdrop {
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(3px);
+}
+
+.modal-conteudo {
+    padding: 28px 24px 24px;
+    text-align: center;
+    font-family: inherit;
+}
+
+.modal-icone {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    background: #e0e7ff;
+    color: #2f54eb;
+    font-size: 24px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-conteudo h3 {
+    margin: 0 0 8px;
+    font-size: 19px;
+    color: #1e293b;
+}
+
+.modal-conteudo p {
+    margin: 0 0 22px;
+    font-size: 15px;
+    color: #475569;
+    line-height: 1.4;
+}
+
+.btn-modal-ok {
+    width: 100%;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    background: #2f54eb;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.btn-modal-ok:hover {
+    background: #1d39c4;
+}
+
+@keyframes aparecerModal {
+    from {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
