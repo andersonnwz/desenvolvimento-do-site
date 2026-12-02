@@ -330,6 +330,32 @@ body {
     color: var(--cor-texto-escuro);
 }
 
+.btn-remover-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 14px;
+    border-radius: 6px;
+    border: 1px solid #fecaca;
+    background-color: #fef2f2;
+    color: #dc2626;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.12s ease;
+}
+
+.btn-remover-item:hover {
+    background-color: #dc2626;
+    border-color: #dc2626;
+    color: #ffffff;
+}
+
+.btn-remover-item:active {
+    transform: scale(0.97);
+}
+
+
 .rodape-carrinho {
     display: flex;
     justify-content: space-between;
@@ -349,6 +375,31 @@ body {
     font-weight: 700;
     letter-spacing: 0.5px;
     cursor: pointer;
+}
+
+.btn-ver-celulares {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    height: 44px;
+    padding: 0 24px;
+    border-radius: 7px;
+    background-color: var(--cor-azul-topo);
+    color: var(--cor-hover-claro);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    transition: opacity 0.2s ease, transform 0.12s ease;
+}
+
+.btn-ver-celulares:hover {
+    opacity: 0.92;
+}
+
+.btn-ver-celulares:active {
+    transform: scale(0.98);
 }
 
 .caixa-total {

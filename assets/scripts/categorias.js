@@ -1,4 +1,4 @@
-const dados = [
+const dados = [         
     ["Samsung Galaxy S26", 4299, "Premium",
         "Smartphone de categoria superior com conectividade 5G."],
 
@@ -130,11 +130,20 @@ function normal(texto) {
         .toLowerCase();
 }
 
+function criarSlugId(nome) {
+    return nome 
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+}
+
+
 /* Caminho das imagens */
 
 function foto(indice) {
-    return "./assest/img/CELL%20PNG/" +
-        encodeURIComponent(imagens[indice]);
+    return "/assets/images/CELL PNG/" + encodeURIComponent(imagens[indice]);
 }
 
 /* Exibição dos produtos */
@@ -160,10 +169,13 @@ function render() {
             : categoria;
 
     $("#produtos").innerHTML = lista
-        .map(({ produto, indice }) => `
-            <article class="produto">
+        .map(({ produto, indice }) => {
+            const slug = criarSlugId(produto[0]);
+            const linkCatalogo = `/assets/pages/catalogo.html?id=${encodeURIComponent(slug)}`;
 
-                <div class="imagem">
+            return `
+            <article class="produto">
+                <a href="${linkCatalogo}" class="imagem" style="text-decoration:none;">
                     <img
                         class="foto"
                         src="${foto(indice)}"
@@ -171,38 +183,39 @@ function render() {
                         loading="lazy"
                         onerror="console.error('Erro ao carregar imagem:', this.src)"
                     >
-                </div>
+                </a>
+                <a href="${linkCatalogo}" style="text-decoration:none;color:inherit;">
+                        <h2>${produto[0]}</h2>
 
-                <h2>${produto[0]}</h2>
-
+                </a>
                 <p class="descricao">
                     ${produto[3]}
                 </p>
 
-                <button
-                    class="detalhes"
-                    data-info="${indice}">
-                    Ver ficha técnica
-                </button>
+               <button
+                        class="detalhes"
+                        data-info="${indice}">
+                        Ver ficha técnica
+                    </button>
 
-                <strong class="preco">
-                    ${moeda(produto[1])}
-                </strong>
+                    <strong class="preco">
+                        ${moeda(produto[1])}
+                    </strong>
 
-                <span class="frete">
-                    Frete grátis
-                </span>
+                    <span class="frete">
+                        Frete grátis
+                    </span>
 
-                <button
-                    class="comprar"
-                    data-id="${indice}">
-                    Adicionar ao carrinho
-                </button>
+                    <button
+                        class="comprar"
+                        data-id="${indice}">
+                        Adicionar ao carrinho
+                    </button>
 
-            </article>
-        `)
+                </article>
+            `;
+        })
         .join("");
-
     $("#vazio").hidden = lista.length > 0;
 }
 

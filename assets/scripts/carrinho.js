@@ -1,44 +1,9 @@
-
-document.addEventListener("DOMContentLoaded", function () {
-  const btnComprar = document.getElementById("btn-comprar");
-  const valorTotalEl = document.getElementById("valor-total");
-
-  if (btnComprar && valorTotalEl) {
-    btnComprar.addEventListener("click", function () {
-      const textoTotal = valorTotalEl.textContent.trim();
-      const valorNumerico = parseFloat(
-        textoTotal.replace(/[^\d,]/g, "").replace(",", ".")
-      );
-
-      if (!valorNumerico || valorNumerico <= 0) {
-        alert("Adicione pelo menos um item ao carrinho antes de comprar.");
-        return;
-      }
-
-      localStorage.setItem("totalCarrinho", textoTotal);
-      window.location.href = "pagamento.html";
-    });
-  }
-
-  const totalPagamentoEl = document.getElementById("total-pagamento");
-  if (totalPagamentoEl) {
-    const totalSalvo = localStorage.getItem("totalCarrinho");
-    if (totalSalvo) {
-      totalPagamentoEl.textContent = totalSalvo;
-    }
-  }
-});
-
-
-const listaEl = document.getElementById("lista-itens-carrinho");
-const selecionarTodosEl = document.getElementById("selecionar-todos");
-const valorTotalEl = document.getElementById("valor-total");
-const btnComprarEl = document.getElementById("btn-comprar");
+const containerCarrinho = document.getElementById("lista-carrinho");
 
 let itensCarrinho = JSON.parse(localStorage.getItem("smartcell_carrinho")) || [];
 
-function formatarMoeda(valor) {
-    return valor.toLocaleString("pt-BR", {
+function formatarPrecoBR(valor) {
+    return Number(valor || 0).toLocaleString("pt-BR", {
         style: "currency",
         currency: "BRL",
         minimumFractionDigits: 0,
@@ -50,93 +15,144 @@ function salvarCarrinho() {
     localStorage.setItem("smartcell_carrinho", JSON.stringify(itensCarrinho));
 }
 
-function atualizarTotal() {
-    const total = itensCarrinho
-        .filter((item) => item.selecionado)
-        .reduce((soma, item) => soma + Number(item.preco || 0), 0);
-
-    valorTotalEl.textContent = formatarMoeda(total);
-
-    const todosMarcados =
-        itensCarrinho.length > 0 && itensCarrinho.every((item) => item.selecionado);
-    selecionarTodosEl.checked = todosMarcados;
-}
-
 function renderizarCarrinho() {
-    listaEl.innerHTML = "";
+    if (!containerCarrinho) return;
 
     if (itensCarrinho.length === 0) {
-        listaEl.innerHTML = `<p class="item-carrinho">Seu carrinho está vazio.</p>`;
-        atualizarTotal();
+        containerCarrinho.innerHTML = `
+            <div class="topo-selecao">
+                <span>Seu carrinho está vazio.</span>
+            </div>
+            <a href="/assets/pages/categorias.html" class="btn-ver-celulares">
+                VER CELULARES
+            </a>
+        `;
         return;
     }
 
-    itensCarrinho.forEach((item, index) => {
-        const card = document.createElement("div");
-        card.className = "item-carrinho";
 
-        card.innerHTML = `
-            <div class="item-esquerda">
-                <input
-                    type="checkbox"
-                    class="check-item"
-                    data-index="${index}"
-                    ${item.selecionado ? "checked" : ""}
-                >
-                <img src="${item.imagem}" alt="${item.nome}">
-                <span class="item-titulo">${item.nome}</span>
+    const todosSelecionados = itensCarrinho.every((item) => item.selecionado !== false);
+
+    const totalSelecionado = itensCarrinho
+        .filter((item) => item.selecionado !== false)
+        .reduce((soma, item) => soma + Number(item.preco || 0), 0);
+
+    const htmlItens = itensCarrinho
+        .map((item, indice) => {
+            const marcado = item.selecionado !== false ? "checked" : "";
+            const specs = [item.armazenamento, item.ram].filter(Boolean);
+
+            return `
+                <article class="item-carrinho">
+                    <div class="item-esquerda">
+                        <input
+                            type="checkbox"
+                            class="check-item"
+                            data-indice="${indice}"
+                            ${marcado}
+                            aria-label="Selecionar ${item.nome}"
+                        >
+                        <img src="${item.imagem || ""}" alt="${item.nome}">
+                        <span class="item-titulo">${item.nome}</span>
+                    </div>
+
+                    <div class="item-direita">
+                        <div class="specs-badges">
+                            ${specs.map((spec) => `<span class="badge-spec">${spec}</span>`).join("")}
+                        </div>
+
+                        <div class="preco-bloco">
+                            <span class="frete-gratis">Frete grátis</span>
+                            <strong class="preco-valor">${formatarPrecoBR(item.preco)}</strong>
+                        </div>
+
+                        <button
+                            type="button"
+                            class="btn-remover-item"
+                            data-remover="${indice}"
+                            style="btn-remover-item"
+                        >
+                            Remover
+                        </button>
+                    </div>
+                </article>
+            `;
+        })
+        .join("");
+
+    containerCarrinho.innerHTML = `
+        <label class="topo-selecao">
+            <input
+                type="checkbox"
+                id="selecionar-todos"
+                ${todosSelecionados ? "checked" : ""}
+            >
+            <span>TODOS OS PRODUTOS</span>
+        </label>
+
+        ${htmlItens}
+
+        <div class="rodape-carrinho">
+            <button type="button" id="btn-finalizar-compra" class="btn-comprar">
+                COMPRAR
+            </button>
+
+            <div class="caixa-total">
+                <span>TOTAL:</span>
+                <strong id="valor-total-carrinho">${formatarPrecoBR(totalSelecionado)}</strong>
             </div>
+        </div>
+    `;
 
-            <div class="item-direita">
-                <div class="specs-badges">
-                    ${item.armazenamento ? `<span class="badge-spec">${item.armazenamento}</span>` : ""}
-                    ${item.ram ? `<span class="badge-spec">${item.ram}</span>` : ""}
-                </div>
+    configurarEventos();
+}
 
-                <div class="preco-bloco">
-                    <span class="frete-gratis">Frete grátis</span>
-                    <strong class="preco-valor">${formatarMoeda(Number(item.preco || 0))}</strong>
-                </div>
-            </div>
-        `;
+function configurarEventos() {
+    const checkTodos = document.getElementById("selecionar-todos");
+    const checksIndividuais = document.querySelectorAll(".check-item");
+    const botoesRemover = document.querySelectorAll("[data-remover]");
+    const btnComprar = document.getElementById("btn-finalizar-compra");
 
-        listaEl.appendChild(card);
+    checkTodos?.addEventListener("change", (evento) => {
+        const estado = evento.target.checked;
+        itensCarrinho = itensCarrinho.map((item) => ({
+            ...item,
+            selecionado: estado
+        }));
+        salvarCarrinho();
+        renderizarCarrinho();
     });
 
-    document.querySelectorAll(".check-item").forEach((checkbox) => {
-        checkbox.addEventListener("change", (e) => {
-            const idx = Number(e.target.dataset.index);
-            itensCarrinho[idx].selecionado = e.target.checked;
+    checksIndividuais.forEach((checkbox) => {
+        checkbox.addEventListener("change", (evento) => {
+            const indice = Number(evento.target.dataset.indice);
+            if (!itensCarrinho[indice]) return;
+            itensCarrinho[indice].selecionado = evento.target.checked;
             salvarCarrinho();
-            atualizarTotal();
+            renderizarCarrinho();
         });
     });
 
-    atualizarTotal();
+    botoesRemover.forEach((botao) => {
+        botao.addEventListener("click", (evento) => {
+            const indice = Number(evento.target.dataset.remover);
+            itensCarrinho.splice(indice, 1);
+            salvarCarrinho();
+            renderizarCarrinho();
+        });
+    });
+
+    btnComprar?.addEventListener("click", () => {
+        const selecionados = itensCarrinho.filter((item) => item.selecionado !== false);
+
+        if (selecionados.length === 0) {
+            alert("Selecione pelo menos um produto para continuar.");
+            return;
+        }
+
+        localStorage.setItem("smartcell_checkout", JSON.stringify(selecionados));
+        window.location.href = "/assets/pages/pagamento.html";
+    });
 }
 
-selecionarTodosEl?.addEventListener("change", (e) => {
-    const marcado = e.target.checked;
-    itensCarrinho = itensCarrinho.map((item) => ({
-        ...item,
-        selecionado: marcado
-    }));
-    salvarCarrinho();
-    renderizarCarrinho();
-});
-
-btnComprarEl?.addEventListener("click", () => {
-    const selecionados = itensCarrinho.filter((item) => item.selecionado);
-
-    if (selecionados.length === 0) {
-        alert("Selecione pelo menos um produto para continuar.");
-        return;
-    }
-
-    localStorage.setItem("smartcell_checkout", JSON.stringify(selecionados));
-    window.location.href = "pagamento.html";
-});
-
 renderizarCarrinho();
-
-
