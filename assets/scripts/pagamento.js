@@ -1,6 +1,27 @@
 document.addEventListener("DOMContentLoaded", () => {
-  // Carrega os produtos escolhidos pelo usuário no localStorage
-  let produtosSelecionados = JSON.parse(localStorage.getItem("carrinhoSmartCell")) || [];
+  // Tabela com os cupons da página de promoções
+  const CUPONS_DISPONIVEIS = {
+    ECONOMIA30: { desconto: 30, minimo: 200 },
+    CELULAR50: { desconto: 50, minimo: 500 },
+    SMART100: { desconto: 100, minimo: 800 },
+    PHONE150: { desconto: 150, minimo: 1200 },
+    SUPER200: { desconto: 200, minimo: 1500 },
+    SMART300: { desconto: 300, minimo: 2500 }
+  };
+
+  // Lê os itens vindos do "Comprar agora" (smartcell_checkout) ou do carrinho (smartcell_carrinho)
+  const itensCheckout = JSON.parse(localStorage.getItem("smartcell_checkout"));
+  const itensCarrinho = JSON.parse(localStorage.getItem("smartcell_carrinho")) || [];
+
+  const usandoCheckoutDireto = Array.isArray(itensCheckout) && itensCheckout.length > 0;
+  const listaBruta = usandoCheckoutDireto
+    ? itensCheckout
+    : itensCarrinho.filter((item) => item.selecionado !== false);
+
+  let produtosSelecionados = listaBruta.map((item) => ({
+    ...item,
+    quantidade: Number(item.quantidade) || 1
+  }));
 
   const listaContainer = document.getElementById("lista-produtos-checkout");
   const contadorItens = document.getElementById("contador-itens");
@@ -8,14 +29,54 @@ document.addEventListener("DOMContentLoaded", () => {
   const totalEl = document.getElementById("total-valor");
   const valorQrEl = document.getElementById("valor-qr");
   const mensagemErro = document.getElementById("mensagem-erro");
+  const inputVale = document.getElementById("codigo-vale");
 
   function formatarMoeda(valor) {
     return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   }
 
+  function salvarAlteracoes() {
+    if (usandoCheckoutDireto) {
+      localStorage.setItem("smartcell_checkout", JSON.stringify(produtosSelecionados));
+    } else {
+      localStorage.setItem("smartcell_carrinho", JSON.stringify(produtosSelecionados));
+    }
+  }
+
+  function calcularDesconto(subtotal) {
+    const checkboxOutra = document.querySelector('input[name="formaPagamento"][value="outra"]');
+    if (!checkboxOutra || !checkboxOutra.checked || !inputVale) {
+      return { valor: 0, mensagem: "", valido: false };
+    }
+
+    const codigo = inputVale.value.trim().toUpperCase();
+    if (!codigo) {
+      return { valor: 0, mensagem: "", valido: false };
+    }
+
+    const cupom = CUPONS_DISPONIVEIS[codigo];
+    if (!cupom) {
+      return { valor: 0, mensagem: "Cupom inválido.", valido: false };
+    }
+
+    if (subtotal < cupom.minimo) {
+      return {
+        valor: 0,
+        mensagem: `O cupom ${codigo} exige compras acima de ${formatarMoeda(cupom.minimo)}.`,
+        valido: false
+      };
+    }
+
+    return {
+      valor: cupom.desconto,
+      mensagem: `Cupom ${codigo} aplicado: -${formatarMoeda(cupom.desconto)}`,
+      valido: true
+    };
+  }
+
   function renderizarProdutos() {
     listaContainer.innerHTML = "";
-    let total = 0;
+    let subtotal = 0;
     let totalUnidades = 0;
 
     if (produtosSelecionados.length === 0) {
@@ -32,8 +93,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     produtosSelecionados.forEach((item, index) => {
-      total += item.preco * item.quantidade;
+      subtotal += item.preco * item.quantidade;
       totalUnidades += item.quantidade;
+
+      const detalhesSpecs =
+        item.specs ||
+        (item.armazenamento && item.ram
+          ? `${item.armazenamento} • ${item.ram} • Frete grátis`
+          : "Frete grátis");
 
       const card = document.createElement("div");
       card.className = "produto-box";
@@ -41,7 +108,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <img src="${item.imagem}" alt="${item.nome}">
         <div class="produto-detalhes">
           <p class="produto-nome">${item.nome}</p>
-          <p class="produto-specs">${item.specs || "Frete grátis"}</p>
+          <p class="produto-specs">${detalhesSpecs}</p>
           <div class="produto-rodape">
             <span class="produto-preco">${formatarMoeda(item.preco * item.quantidade)}</span>
             <div class="controle-qtd">
@@ -55,10 +122,21 @@ document.addEventListener("DOMContentLoaded", () => {
       listaContainer.appendChild(card);
     });
 
+    const infoCupom = calcularDesconto(subtotal);
+    const totalFinal = Math.max(0, subtotal - infoCupom.valor);
+
     contadorItens.textContent = `${totalUnidades} ${totalUnidades === 1 ? "item selecionado" : "itens selecionados"}`;
-    subtotalEl.textContent = formatarMoeda(total);
-    totalEl.textContent = formatarMoeda(total);
-    if (valorQrEl) valorQrEl.textContent = formatarMoeda(total);
+    subtotalEl.textContent = formatarMoeda(subtotal);
+    totalEl.textContent = formatarMoeda(totalFinal);
+    if (valorQrEl) valorQrEl.textContent = formatarMoeda(totalFinal);
+
+    if (infoCupom.mensagem) {
+      mensagemErro.textContent = infoCupom.mensagem;
+      mensagemErro.style.color = infoCupom.valido ? "#16a34a" : "#dc2626";
+    } else {
+      mensagemErro.textContent = "";
+      mensagemErro.style.color = "#dc2626";
+    }
   }
 
   // Botões de + e - para ajustar quantidade do produto escolhido
@@ -78,10 +156,16 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
-    // Salva qualquer alteração de quantidade feita no checkout
-    localStorage.setItem("carrinhoSmartCell", JSON.stringify(produtosSelecionados));
+    salvarAlteracoes();
     renderizarProdutos();
   });
+
+  // Recalcula o desconto em tempo real enquanto o usuário digita ou cola o cupom
+  if (inputVale) {
+    inputVale.addEventListener("input", () => {
+      renderizarProdutos();
+    });
+  }
 
   // Renderiza a lista assim que a página abre
   renderizarProdutos();
@@ -106,7 +190,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   checkboxes.forEach((checkbox) => {
     checkbox.addEventListener("change", () => {
-      mensagemErro.textContent = "";
       cardsOpcao.forEach((card) => card.classList.remove("selecionada"));
       Object.values(paineisExtras).forEach((painel) => {
         if (painel) painel.classList.add("oculto");
@@ -122,10 +205,14 @@ document.addEventListener("DOMContentLoaded", () => {
           paineisExtras[checkbox.value].classList.remove("oculto");
         }
       }
+
+      renderizarProdutos();
     });
   });
 
   btnGerar.addEventListener("click", () => {
+    mensagemErro.style.color = "#dc2626";
+
     if (produtosSelecionados.length === 0) {
       mensagemErro.textContent = "Adicione pelo menos um celular antes de gerar o pagamento.";
       return;
@@ -135,6 +222,29 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!selecionado) {
       mensagemErro.textContent = "Por favor, selecione uma forma de pagamento.";
       return;
+    }
+
+    if (selecionado.value === "outra") {
+      const codigo = inputVale ? inputVale.value.trim().toUpperCase() : "";
+      if (!codigo) {
+        mensagemErro.textContent = "Digite o código do cupom ou vale-presente.";
+        return;
+      }
+
+      const subtotalAtual = produtosSelecionados.reduce(
+        (acc, item) => acc + item.preco * item.quantidade,
+        0
+      );
+      const infoCupom = calcularDesconto(subtotalAtual);
+
+      if (!infoCupom.valido) {
+        mensagemErro.textContent = infoCupom.mensagem;
+        return;
+      }
+    }
+
+    if (usandoCheckoutDireto) {
+      localStorage.removeItem("smartcell_checkout");
     }
 
     telaPagamento.classList.add("oculto");
