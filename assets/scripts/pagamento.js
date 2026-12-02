@@ -1,6 +1,18 @@
 document.addEventListener("DOMContentLoaded", () => {
-  // Carrega os produtos escolhidos pelo usuário no localStorage
-  let produtosSelecionados = JSON.parse(localStorage.getItem("carrinhoSmartCell")) || [];
+    const brutosCheckout = JSON.parse(localStorage.getItem("smartcell_checkout")) || [];
+    let produtosSelecionados = brutosCheckout.map((item)=> {
+    const specsFormatadas =
+      item.specs ||
+      [item.armazenamento, item.ram].filter(Boolean).join(" • ") ||
+      "Frete grátis";
+
+    return {
+      ...item,
+      preco: Number(item.preco || 0),
+      quantidade: Number(item.quantidade || 1),
+      specs: specsFormatadas
+    };
+  });
 
   const listaContainer = document.getElementById("lista-produtos-checkout");
   const contadorItens = document.getElementById("contador-itens");
@@ -11,6 +23,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function formatarMoeda(valor) {
     return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  }
+
+  function salvarCheckout() {
+    localStorage.setItem("smartcell_checkout", JSON.stringify(produtosSelecionados));
   }
 
   function renderizarProdutos() {
@@ -38,7 +54,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const card = document.createElement("div");
       card.className = "produto-box";
       card.innerHTML = `
-        <img src="${item.imagem}" alt="${item.nome}">
+        <img src="${item.imagem || "../images/logo.png"}" alt="${item.nome}">
         <div class="produto-detalhes">
           <p class="produto-nome">${item.nome}</p>
           <p class="produto-specs">${item.specs || "Frete grátis"}</p>
