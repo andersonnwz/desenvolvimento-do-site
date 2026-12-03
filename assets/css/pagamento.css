@@ -29,72 +29,136 @@ body {
 /* =========================================
    2. CABEÇALHO
    ========================================= */
-.cabecalho {
-  background-color: #3f5ec9;
-  padding: 12px 24px;
+/* === CABEÇALHO PADRÃO SMART CELL === */
+.barra-topo {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  min-height: 80px;
+  background-color: #4b65e2;
+  display: flex;
+  align-items: center;
+  z-index: 1000;
 }
 
-.cabecalho-conteudo {
-  max-width: 1140px;
+.topo-interno {
+  width: 100%;
+  max-width: 1360px;
   margin: 0 auto;
+  padding: 10px 40px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 32px;
 }
 
-.cabecalho-esquerda,
-.menu-navegacao,
-.cabecalho-icones {
+.logo {
+  flex-shrink: 0;
+}
+
+.logo img {
+  height: 52px;
+  width: auto;
+  display: block;
+}
+
+.menu-botoes {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 36px;
+  flex-shrink: 0;
 }
 
-.logo-link,
-.menu-navegacao a,
-.cabecalho-icones a {
+.btn-nav {
   text-decoration: none;
-  color: #000000;
-  font-weight: bold;
-  font-size: 13px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  color: #111111;
+  font-size: 0.92rem;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  transition: color 0.2s ease;
 }
 
-.logo-img {
-  width: 36px;
-  height: 36px;
-  object-fit: contain;
-}
-
-.icone-login {
-  flex-direction: column;
-  font-size: 9px;
+.btn-nav:hover {
+  color: #ffffff;
 }
 
 .barra-pesquisa {
+  flex: 1 1 260px;
+  min-width: 180px;
+  max-width: 420px;
+  height: 38px;
+  background-color: #dde2ee;
+  border-radius: 5px;
   display: flex;
-  background-color: #ffffff;
-  border-radius: 8px;
-  padding: 6px 12px;
-  width: 320px;
+  align-items: center;
+  padding: 0 12px;
 }
 
 .barra-pesquisa input {
+  flex: 1;
   border: none;
+  background: transparent;
   outline: none;
-  width: 100%;
-  font-size: 13px;
+  font-size: 0.9rem;
+  color: #111111;
 }
 
-.barra-pesquisa button {
+.barra-pesquisa input::placeholder {
+  color: #444444;
+}
+
+.divisor {
+  width: 1px;
+  height: 22px;
+  background-color: #6b7280;
+  margin: 0 10px;
+}
+
+.btn-lupa {
   border: none;
-  background: none;
+  background: transparent;
+  color: #111111;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
+.acoes-direita {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  flex-shrink: 0;
+}
+
+.btn-acao {
+  border: none;
+  background: transparent;
+  color: #111111;
+  text-decoration: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s ease;
+}
+
+.btn-acao:hover {
+  color: #ffffff;
+}
+
+.btn-login {
+  flex-direction: column;
+  gap: 2px;
+}
+
+.btn-login span {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
 /* =========================================
    3. ESTRUTURA PRINCIPAL DO CHECKOUT
    ========================================= */
@@ -467,4 +531,12 @@ body {
   padding: 10px 18px;
   font-size: 13px;
   cursor: pointer;
+}
+
+body {
+  padding-top: 80px;
+}
+
+#tela-qrcode {
+  margin-top: 32px;
 }
