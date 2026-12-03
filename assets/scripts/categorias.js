@@ -110,7 +110,6 @@ const imagens = [
 const $ = seletor => document.querySelector(seletor);
 
 let categoria = "Todos";
-let carrinho = [];
 
 /* Formatação dos preços */
 
@@ -295,60 +294,6 @@ $("#produtos").onclick = evento => {
                 Consultar ficha técnica completa
             </a>
         `);
-    }
-};
-
-/* Carrinho de compras */
-
-function mostrarCarrinho() {
-
-    if (carrinho.length === 0) {
-
-        modal("Carrinho", "Seu carrinho está vazio.");
-
-        return;
-    }
-
-    const total = carrinho.reduce(
-        (soma, produto) => soma + produto[1], 0
-    );
-
-    modal("Carrinho de compras", `
-        ${carrinho.map((produto, indice) => `
-            <p>
-                ${produto[0]} — ${moeda(produto[1])}
-
-                <button
-                    data-remover="${indice}"
-                    style="color:red">
-                    Remover
-                </button>
-            </p>
-        `).join("")}
-
-        <hr>
-
-        <strong>Total: ${moeda(total)}</strong>
-    `);
-}
-
-$("#carrinho").onclick = mostrarCarrinho;
-
-/* Remover produtos */
-
-$("#conteudo").onclick = evento => {
-
-    if (evento.target.matches("[data-remover]")) {
-
-        const indice = Number(evento.target.dataset.remover);
-
-        carrinho.splice(indice, 1);
-
-        $("#total").textContent = carrinho.length || "";
-
-        $("#modal").close();
-
-        mostrarCarrinho();
     }
 };
 

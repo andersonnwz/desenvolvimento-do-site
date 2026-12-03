@@ -174,32 +174,16 @@ header nav button:hover {
     width: min(100%, 104px);
 }
 
-.acoes button {
+.acoes #carrinho {
     position: relative;
     display: grid;
     place-items: center;
     padding: 2px;
 }
 
-.acoes button svg {
+.acoes #carrinho svg {
     width: 24px;
     height: 24px;
-}
-
-#total {
-    position: absolute;
-    top: -4px;
-    right: -8px;
-    min-width: 16px;
-    padding: 1px 3px;
-    border-radius: 12px;
-    background: #141820;
-    color: #fff;
-    font-size: 11px;
-}
-
-#total:empty {
-    display: none;
 }
 
 .acoes .login {
