@@ -213,7 +213,7 @@ function comprarDireto() {
 
 function iniciarTelaProduto() {
     document.title = `${produtoAtual.nome} - Smart Cell`;
-    if (elImgPrincipal) {
+    if (elImgPrincipal) {   
         elImgPrincipal.src = produtoAtual.imagemPrincipal;
         elImgPrincipal.alt = produtoAtual.nome;
     }
