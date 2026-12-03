@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Login - Smart Cell</title>
   <link rel="stylesheet" href="./assets/css/estilo.css">
 </head>
+
 <body>
   <header class="cabecalho-topo">
     <img src="./assets/images/logo.png" alt="Logo Smart Cell" class="logotipo">
@@ -15,33 +17,25 @@
     <section class="cartao-login">
       <h1>Faça seu login ou cadastre-se na <strong> Smart Cell! </strong></h1>
 
-      <form action="./assets/pages/categorias.html" class="formulario-login"></form>
+
+      <form action="./assets/pages/categorias.html" class="formulario-login">
         <div class="grupo-campo">
-          <input 
-            type="text" 
-            id="identificador_usuario" 
-            name="identificador_usuario" 
-            placeholder="Insira seu Gmail" 
-            required
-          >
+          <input type="email" id="identificador_usuario" name="identificador_usuario" placeholder="Insira seu Gmail"
+            required>
         </div>
 
         <div class="grupo-campo">
-          <input 
-            type="password" 
-            id="senha_usuario" 
-            name="senha_usuario" 
-            placeholder="Senha" 
-            required
-          >
+          <input type="password" id="senha_usuario" name="senha_usuario" placeholder="Senha" required>
+          <a href="#" class="link-esqueceu-senha">Esqueceu a senha?</a>
         </div>
 
         <div class="grupo-botoes">
-         <a href="./assets/pages/categorias.html" class="botao botao-entrar">Entrar</a>
+          <button type="submit" class="botao botao-entrar">Entrar</button>
           <a href="./assets/pages/cadastro.html" class="botao botao-criar-conta">Criar conta</a>
         </div>
       </form>
     </section>
   </main>
 </body>
+
 </html>
