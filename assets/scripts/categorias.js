@@ -1,4 +1,4 @@
-const dados = [         
+const dados = [
     ["Samsung Galaxy S26", 4299, "Premium",
         "Smartphone de categoria superior com conectividade 5G."],
 
@@ -82,7 +82,7 @@ const imagens = [
     "iphone 17 pro max.png",
     "g35 5g.png",
     "redimi 14 pro 5g.png",
-    "A35 5G.png",
+    "A35 5g.png",
     "iphone 17 e.png",
     "motorola edg fusion 70.png",
     "a57 5g.png",
@@ -101,8 +101,8 @@ const imagens = [
     "g86.png",
     "edge 60 pro.png",
     "motorola razr 60 ultra.png",
-    "redimi Note14.png",
-    "xiome 15 Ultra.png"
+    "redimi note14.png",
+    "xiome 15 ultra.png"
 ];
 
 /* Elementos da página */
@@ -130,6 +130,15 @@ function normal(texto) {
         .toLowerCase();
 }
 
+/* Caminho das imagens */
+
+function foto(indice) {
+    return "../images/CELL%20PNG/" +
+        encodeURIComponent(imagens[indice]);
+}
+
+/* Exibição dos produtos */
+
 function criarSlugId(nome) {
     return nome 
         .normalize("NFD")
@@ -138,15 +147,6 @@ function criarSlugId(nome) {
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-|-$/g, "");
 }
-
-
-/* Caminho das imagens */
-
-function foto(indice) {
-    return "../images/CELL PNG/" + encodeURIComponent(imagens[indice]);
-}
-
-/* Exibição dos produtos */
 
 function render() {
 
@@ -206,12 +206,6 @@ function render() {
                         Frete grátis
                     </span>
 
-                    <button
-                        class="comprar"
-                        data-id="${indice}">
-                        Adicionar ao carrinho
-                    </button>
-
                 </article>
             `;
         })
@@ -260,7 +254,7 @@ $("#loja").onclick = () => {
     render();
 };
 
-/* Detalhes e adição ao carrinho */
+/* Detalhes do produto */
 
 $("#produtos").onclick = evento => {
 
@@ -301,23 +295,6 @@ $("#produtos").onclick = evento => {
                 Consultar ficha técnica completa
             </a>
         `);
-    }
-
-    if (evento.target.matches("[data-id]")) {
-
-        const indice = Number(evento.target.dataset.id);
-
-        carrinho.push(dados[indice]);
-
-        $("#total").textContent = carrinho.length;
-
-        evento.target.textContent = "Adicionado!";
-
-        setTimeout(() => {
-
-            evento.target.textContent = "Adicionar ao carrinho";
-
-        }, 1200);
     }
 };
 
@@ -367,26 +344,12 @@ $("#conteudo").onclick = evento => {
 
         carrinho.splice(indice, 1);
 
-        $("#total").textContent = carrinho.length;
+        $("#total").textContent = carrinho.length || "";
 
         $("#modal").close();
 
         mostrarCarrinho();
     }
-};
-
-/* Cupons */
-
-$("#cupons").onclick = () => {
-
-    modal("Cupons", "Nenhum cupom disponível no momento.");
-};
-
-/* Notificações */
-
-$("#avisos").onclick = () => {
-
-    modal("Notificações", "Nenhuma notificação nova.");
 };
 
 /* Fechar janela */
