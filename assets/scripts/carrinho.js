@@ -87,7 +87,6 @@ function renderizarCarrinho() {
                             type="button"
                             class="btn-remover-item"
                             data-remover="${indice}"
-                            style="btn-remover-item"
                         >
                             Remover
                         </button>
